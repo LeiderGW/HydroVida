@@ -1,0 +1,246 @@
+<!-- 
+Una app móvil para una casa comunitaria, esta casa detecta cuando esta lloviendo,
+recoleta el agua en un tanque para luego ser filtrada y utilizada en la casa
+que recibe agua de lluvia y mida el nivel de agua, 
+
+
+especificaciones
+Monitoreo de llavia, detectar uando este lloviendo y enviar notificación
+minotorear el nivel de agua de un tanque y el agua que se ha gastado.
+saber la carga de la batería y la energia que el dispositivo ha consumido
+(mostrar alertas cuando este lloviendo, cuando se consume mucha energía y cuando el nivel de agua sea bajo ) 
+
+
+contruye todo en html css y js en el mismo doc -->
+
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casa Comunitaria - Monitoreo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(#0f2027, #203a43, #2c5364);
+      color: white;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .title {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .tank {
+      width: 100%;
+      height: 200px;
+      border: 3px solid #00c6ff;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .water {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: #00c6ff;
+      transition: height 1s;
+    }
+
+    .rain {
+      font-size: 40px;
+      text-align: center;
+    }
+
+    .alert {
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    .alert.low {
+      background: #ff4d4d;
+    }
+
+    .alert.energy {
+      background: #ffa500;
+    }
+
+    .alert.rain {
+      background: #4da6ff;
+    }
+
+    .battery-bar {
+      width: 100%;
+      height: 20px;
+      background: #555;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .battery-level {
+      height: 100%;
+      background: #00ff99;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #00c6ff;
+      color: white;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="card">
+      <div class="title">🌧 Estado de Lluvia</div>
+      <div class="rain" id="rainStatus">☀️</div>
+    </div>
+
+    <div class="card">
+      <div class="title">💧 Nivel del Tanque</div>
+      <div class="tank">
+        <div class="water" id="waterLevel" style="height:50%"></div>
+      </div>
+      <p id="waterText">50%</p>
+    </div>
+
+    <div class="card">
+      <div class="title">🔋 Batería</div>
+      <div class="battery-bar">
+        <div class="battery-level" id="batteryLevel" style="width:70%"></div>
+      </div>
+      <p id="batteryText">70%</p>
+    </div>
+
+    <div class="card">
+      <div class="title">⚡ Consumo de Energía</div>
+      <p id="energyUse">30 W</p>
+    </div>
+
+    <div id="alerts"></div>
+
+    <button onclick="simulateRain()">Simular Lluvia</button>
+    <button onclick="useWater()">Consumir Agua</button>
+    <button onclick="useEnergy()">Consumir Energía</button>
+
+  </div>
+
+  <script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    let water = 50;
+    let battery = 70;
+    let energy = 30;
+    let raining = false;
+    let waterflow = 50
+
+
+
+    const ws = new WebSocket("ws://localhost:8000/ws");
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      water = data.water;
+      battery = data.battery;
+      energy = data.energy;
+      raining = data.raining;
+      waterflow = data.waterflow;
+      updateUI()
+    };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function updateUI() {
+      document.getElementById('waterLevel').style.height = water + '%';
+      document.getElementById('waterText').innerText = water + '%';
+      document.getElementById('batteryLevel').style.width = battery + '%';
+      document.getElementById('batteryText').innerText = battery + '%';
+      document.getElementById('energyUse').innerText = energy + ' W';
+      document.getElementById('rainStatus').innerText = raining ? '🌧' : '☀️';
+
+      let alerts = '';
+      if (raining) alerts += '<div class="alert rain">Está lloviendo</div>';
+      if (water < 20) alerts += '<div class="alert low">Nivel de agua bajo</div>';
+      if (energy > 80) alerts += '<div class="alert energy">Alto consumo de energía</div>';
+
+      document.getElementById('alerts').innerHTML = alerts;
+    }
+
+    function simulateRain() {
+      raining = !raining;
+      if (raining && water < 100) water += 10;
+      updateUI();
+    }
+
+    function useWater() {
+      water -= 10;
+      if (water < 0) water = 0;
+      updateUI();
+    }
+
+    function useEnergy() {
+      energy += 10;
+      battery -= 5;
+      if (battery < 0) battery = 0;
+      updateUI();
+    }
+
+    updateUI();
+  </script>
+
+</body>
+
+</html>
